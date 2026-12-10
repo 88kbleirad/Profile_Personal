@@ -34,7 +34,7 @@ const ContactPanel = () => {
     setIsSubmitting(true);
     setNeedsKey(false);
 
-    // Timeout abort controller for instant responsiveness (max 6 seconds)
+    // Bail out after 6s: the form must never hang on a stalled send.
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 6000);
 
@@ -109,7 +109,6 @@ const ContactPanel = () => {
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
         <form onSubmit={handleSubmit} className="space-y-4 border border-ctp-surface1 bg-ctp-surface0 p-5">
-          {/* Success Banner */}
           {isSent && (
             <div className="flex items-center gap-2 border border-ctp-green/40 bg-ctp-green/10 p-3 text-xs text-ctp-green">
               <CheckCircle2 className="h-4 w-4 shrink-0" />
@@ -117,7 +116,6 @@ const ContactPanel = () => {
             </div>
           )}
 
-          {/* Warning Banner if API Key is missing */}
           {needsKey && (
             <div className="space-y-2 border border-ctp-yellow/40 bg-ctp-yellow/10 p-3 text-xs text-ctp-yellow">
               <div className="flex items-start gap-2">

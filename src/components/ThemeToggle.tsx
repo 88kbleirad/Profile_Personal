@@ -8,7 +8,6 @@ export default function ThemeToggle() {
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  // Close when clicking outside
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
@@ -21,7 +20,6 @@ export default function ThemeToggle() {
     }
   }, [isOpen]);
 
-  // Close on Escape key
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
       if (e.key === "Escape") {
@@ -38,7 +36,6 @@ export default function ThemeToggle() {
 
   return (
     <div className="relative inline-block text-left" ref={dropdownRef}>
-      {/* Trigger Button */}
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
@@ -57,17 +54,14 @@ export default function ThemeToggle() {
 
         <span className="hidden sm:inline capitalize">{currentFlavorInfo?.name || "Theme"}</span>
 
-        {/* Small color dot indicator */}
         <span
           className="h-2 w-2 rounded-full border border-ctp-surface1"
           style={{ backgroundColor: currentFlavorInfo?.accent || "#89b4fa" }}
         />
       </button>
 
-      {/* Dropdown Menu */}
       {isOpen && (
         <div className="absolute right-0 z-50 mt-2 w-64 border border-ctp-surface1 bg-ctp-mantle p-2 shadow-2xl backdrop-blur-md animate-in fade-in zoom-in-95 duration-100">
-          {/* Section: Mode */}
           <div className="px-2 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-ctp-subtext0">
             Chế độ
           </div>
@@ -121,7 +115,6 @@ export default function ThemeToggle() {
 
           <div className="my-2 border-t border-ctp-surface0" />
 
-          {/* Section: Catppuccin Flavors */}
           <div className="flex items-center gap-1.5 px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-ctp-subtext0">
             <Palette className="h-3 w-3 text-ctp-lavender" />
             Catppuccin Flavors
@@ -145,7 +138,6 @@ export default function ThemeToggle() {
                   }`}
                 >
                   <div className="flex items-center gap-2">
-                    {/* Visual Color Palette preview dots */}
                     <div className="flex items-center -space-x-1">
                       <span
                         className="h-3 w-3 rounded-full border border-ctp-surface1 shadow-sm"

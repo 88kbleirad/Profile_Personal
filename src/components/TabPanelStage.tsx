@@ -41,8 +41,8 @@ type Switch = {
   moving: boolean;
 };
 
-/** Tab panels: two panels side by side in a viewport that clips the overflow, so a
- *  switch is one translateX transition over a full viewport width — never a fade. */
+/** Two panels side by side in a viewport that clips the overflow, so a switch is
+ *  one translateX move — never a fade. */
 const TabPanelStage = ({ requested, reduceMotion }: { requested: TabId; reduceMotion: boolean }) => {
   const [view, setView] = useState<Switch>({ displayed: requested, target: null, next: null, moving: false });
   const viewportRef = useRef<HTMLDivElement>(null);
@@ -58,14 +58,13 @@ const TabPanelStage = ({ requested, reduceMotion }: { requested: TabId; reduceMo
   const headingTo = view.target ?? view.displayed;
   if (requested !== headingTo && requested !== view.next) {
     if (reduceMotion) {
-      // No motion at all: the requested panel is simply on screen.
       setView({ displayed: requested, target: null, next: null, moving: false });
     } else if (view.target === null || !view.moving) {
-      // Nothing has moved yet, so the pick can be retargeted in place: one click,
-      // one move — never a slide towards a tab that is no longer wanted.
+      // Nothing has moved yet: the pick is retargeted in place, so one click is
+      // always one move — never a slide towards a tab that is no longer wanted.
       setView({ displayed: view.displayed, target: requested, next: null, moving: false });
     } else {
-      // Already moving: finish that move, then take this tab. The last pick wins
+      // Already moving: this pick is taken up after that move. The last one wins
       // and nothing piles up behind it.
       setView({ ...view, next: requested });
     }
@@ -106,7 +105,7 @@ const TabPanelStage = ({ requested, reduceMotion }: { requested: TabId; reduceMo
       return () => cancelAnimationFrame(frame);
     }
 
-    // Moving: the height eases to the arriving panel's own height, on the slide clock.
+    // The height eases to the arriving panel on the slide clock.
     const height = arriving.getBoundingClientRect().height;
     if (viewport.style.height === `${height}px`) {
       viewport.style.transition = "none";
@@ -150,7 +149,7 @@ const TabPanelStage = ({ requested, reduceMotion }: { requested: TabId; reduceMo
     const expected = (PULLED[direction] / 100) * track.clientWidth;
     if (Math.abs(landed - expected) > 1) return;
 
-    // Hand the track to the panel that arrived, then take the pick that came in.
+    // Hand the track to the arrived panel, then take the pick that came in.
     setView((current) =>
       current.target === null
         ? current

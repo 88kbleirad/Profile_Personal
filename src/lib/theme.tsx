@@ -28,7 +28,6 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     return window.matchMedia("(prefers-color-scheme: dark)").matches;
   });
 
-  // Listen to system prefers-color-scheme
   useEffect(() => {
     const mql = window.matchMedia("(prefers-color-scheme: dark)");
     const handler = (e: MediaQueryListEvent) => setSystemIsDark(e.matches);
@@ -36,14 +35,14 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     return () => mql.removeEventListener("change", handler);
   }, []);
 
-  // Compute effective flavor
+  /* Latte is the only light flavour: `light` always renders it, while `dark` and
+     `system` promote a stored Latte to Mocha. */
   let actualFlavor: CatppuccinFlavor = flavor;
   if (mode === "light") {
     actualFlavor = "latte";
   } else if (mode === "dark") {
     actualFlavor = flavor === "latte" ? "mocha" : flavor;
   } else {
-    // system
     if (systemIsDark) {
       actualFlavor = flavor === "latte" ? "mocha" : flavor;
     } else {
@@ -53,7 +52,6 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   const isDark = actualFlavor !== "latte";
 
-  // Apply to document DOM
   useEffect(() => {
     const root = document.documentElement;
     root.setAttribute("data-theme", actualFlavor);
@@ -66,7 +64,6 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     }
     root.style.colorScheme = isDark ? "dark" : "light";
 
-    // Update meta theme-color
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
       const current = CATPPUCCIN_FLAVORS.find((f) => f.id === actualFlavor);

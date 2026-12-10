@@ -2,10 +2,8 @@
 /**
  * Capture the deployed portfolio into docs/screenshots/<viewport>/<section>.webp.
  *
- * Uses the Chromium that ships with the Playwright devDependency: it waits for
- * fonts, images and running animations to settle on every page, then takes a
- * full-page WebP straight from Chromium (`Page.captureScreenshot`), so no image
- * encoder has to be installed. Pages are only visited — nothing is clicked,
+ * Chromium encodes the WebP itself (`Page.captureScreenshot`), so no image
+ * encoder has to be installed. Pages are only visited: nothing is clicked,
  * typed or submitted, and no cookie/storage state is written to the site.
  *
  *   npm run screenshots                        # every section, every viewport
@@ -22,7 +20,7 @@ import { chromium } from "@playwright/test";
 /** Live deployment; override with --base-url to shoot a local build instead. */
 const DEFAULT_BASE_URL = "https://88kbleirad-ltp.cv";
 
-/** One entry per section in the README: the landing page plus the five tabs. */
+/** The landing page plus the five portfolio sections. */
 const SECTIONS = [
   { name: "home", path: "/" },
   { name: "about", path: "/portfolio?tab=about" },
@@ -117,7 +115,7 @@ const loadLazyImages = async (page) => {
   if (missing.length > 0) throw new Error(`image(s) did not load: ${missing.join(", ")}`);
 };
 
-/** Fonts loaded, every <img> settled, and no animation or transition still running. */
+/** Fonts, images and animations must all have settled before a capture. */
 const waitForSettled = async (page) => {
   await page.waitForLoadState("load");
   await page.evaluate(() => document.fonts.ready.then(() => true));

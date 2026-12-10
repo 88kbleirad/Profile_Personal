@@ -3,8 +3,8 @@ import SkillGlyph from "@/components/icons/SkillGlyph";
 import { skillGroups } from "@/data/portfolio";
 import { cn } from "@/lib/utils";
 
-/** One card per group, the sub-groups labelled inside, every tool its own tile:
- *  logo or semantic icon left, name right — nothing hidden, names wrap freely. */
+/** One card per group, every tool its own tile: glyph left, name right, no
+ *  truncation. */
 const SkillsPanel = () => (
   <div>
     <PanelHeader

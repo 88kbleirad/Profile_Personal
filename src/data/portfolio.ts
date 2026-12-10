@@ -63,11 +63,10 @@ export type SocialLink = {
   handle: string;
   href: string;
   icon: IconComponent;
-  /** Catppuccin Mocha block color, used by the icon-button variant */
+  /** Tailwind block-colour class for the icon-button variant. */
   background: string;
 };
 
-/** One tool: the name shown next to its brand logo or semantic icon. */
 export type SkillItem = {
   name: string;
   icon: SkillIcon;

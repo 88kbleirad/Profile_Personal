@@ -1,7 +1,6 @@
-// Shared contact-form logic.
-// Imported by the Cloudflare Worker (worker/index.ts) and by the Vite dev
-// middleware (vite.config.ts), so keep it runtime-agnostic: no Node built-ins
-// (fs/path) and no Cloudflare-only APIs.
+// Shared contact-form logic, runtime-agnostic on purpose: the Cloudflare Worker
+// and the Vite dev middleware both import it, so no Node built-ins and no
+// Cloudflare-only APIs.
 
 export interface ContactPayload {
   name?: string;
@@ -18,7 +17,6 @@ export interface ContactConfig {
    * display name always comes from the visitor's `name` field.
    */
   fromEmail?: string;
-  /** Overrides DEFAULT_DESTINATION_EMAIL. */
   destinationEmail?: string;
 }
 
@@ -30,10 +28,8 @@ export interface ContactResult {
 export const DEFAULT_DESTINATION_EMAIL = "phonglt.23ns@vku.udn.vn";
 
 /**
- * Address the mail is sent *from*: the concern's own domain
- * (`mail.88kbleirad-ltp.cv`, verified in the Resend account — Resend rejects any
- * sender whose domain is not, see `FALLBACK_FROM_ADDRESS`). The display name in
- * front of it is the visitor's, never a fixed portfolio name.
+ * The sender address, on the domain verified in the Resend account: any other
+ * sender is rejected, see `FALLBACK_FROM_ADDRESS`.
  */
 export const DEFAULT_FROM_ADDRESS = "contact@mail.88kbleirad-ltp.cv";
 /** Resend's shared sender; it only delivers to the account owner's own address. */
@@ -160,15 +156,12 @@ function buildHtmlEmail(name: string, email: string, subject: string, message: s
   <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: #11111b; padding: 30px 10px;">
     <tr>
       <td align="center">
-        <!-- Main Card Container -->
         <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 620px; background-color: #1e1e2e; border: 1px solid #313244; box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
           
-          <!-- Top Gradient Accent Bar -->
           <tr>
             <td style="height: 5px; background: linear-gradient(90deg, #89b4fa 0%, #b4befe 50%, #cba6f7 100%);"></td>
           </tr>
 
-          <!-- Header Section -->
           <tr>
             <td style="padding: 32px 36px 24px 36px; background-color: #181825; border-bottom: 1px solid #313244;">
               <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%">
@@ -194,11 +187,9 @@ function buildHtmlEmail(name: string, email: string, subject: string, message: s
             </td>
           </tr>
 
-          <!-- Body Content -->
           <tr>
             <td style="padding: 28px 36px;">
 
-              <!-- Sender Info Grid -->
               <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: #181825; border: 1px solid #313244; margin-bottom: 24px;">
                 <tr>
                   <td style="padding: 16px 20px; border-bottom: 1px solid #313244; width: 30%; color: #a6adc8; font-size: 13px; font-weight: 600;">
@@ -236,7 +227,6 @@ function buildHtmlEmail(name: string, email: string, subject: string, message: s
                 </tr>
               </table>
 
-              <!-- Message Section -->
               <div style="margin-bottom: 10px; font-size: 12px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.8px; color: #a6adc8;">
                 📝 Nội dung lời nhắn:
               </div>
@@ -248,7 +238,6 @@ function buildHtmlEmail(name: string, email: string, subject: string, message: s
                 </tr>
               </table>
 
-              <!-- Action Button CTA -->
               <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="margin-top: 10px;">
                 <tr>
                   <td align="center">
@@ -280,7 +269,6 @@ function buildHtmlEmail(name: string, email: string, subject: string, message: s
             </td>
           </tr>
 
-          <!-- Footer Section -->
           <tr>
             <td style="padding: 24px 36px; background-color: #181825; border-top: 1px solid #313244; text-align: center;">
               <p style="margin: 0 0 6px 0; font-size: 12px; color: #a6adc8;">

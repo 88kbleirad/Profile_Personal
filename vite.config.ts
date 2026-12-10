@@ -12,9 +12,8 @@ type ContactHandler = (
 
 /**
  * `POST /api/contact` during `npm run dev`: the same shared handler the Worker
- * runs in production, so the contact form works locally without a second
- * process. Environment values win over `.env`, which is what keeps the E2E
- * suite hermetic — it sets `process.env` before booting this server.
+ * runs. Environment values win over `.env`, which keeps the E2E suite hermetic —
+ * it sets `process.env` before booting this server.
  */
 function contactDevApiPlugin(env: Record<string, string>): Plugin {
   const read = (key: string) => (process.env[key] ?? env[key] ?? "").trim();
@@ -55,7 +54,6 @@ function contactDevApiPlugin(env: Record<string, string>): Plugin {
   };
 }
 
-// https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
   /* The empty prefix loads every key, not just the VITE_-prefixed ones. */
   const env = loadEnv(mode, process.cwd(), "");

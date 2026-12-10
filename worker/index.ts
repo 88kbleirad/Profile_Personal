@@ -1,17 +1,12 @@
-// Cloudflare Worker: serves the built Vite SPA from ./dist and handles
-// POST /api/contact through the shared handler.
-//
-// Wrangler config: wrangler.jsonc (assets + run_worker_first: ["/api/*"]).
-// Secrets: `npx wrangler secret put RESEND_API_KEY` (or .dev.vars locally),
-// optional `CONTACT_FROM_EMAIL` (verified sender *address*) and `DESTINATION_EMAIL`
-// (inbox). The display name of the mail is always the visitor's name.
+// Cloudflare Worker: serves the built SPA from ./dist and handles
+// POST /api/contact. Config and secrets: wrangler.jsonc, docs/DEPLOYMENT.md.
 
 import { handleContactRequest } from "../shared/contact.ts";
 
 interface Env {
   ASSETS: { fetch(request: Request): Promise<Response> };
   RESEND_API_KEY?: string;
-  /** Optional from-address override, e.g. "contact@mail.88kbleirad-ltp.cv". */
+  /** Optional from-address override; the display name is always the visitor's. */
   CONTACT_FROM_EMAIL?: string;
   DESTINATION_EMAIL?: string;
 }

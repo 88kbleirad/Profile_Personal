@@ -1,9 +1,7 @@
 // Cloudflare Workers deployment (static assets + the contact API).
-//
-// The config file must exist: without one, `wrangler deploy` tries to
-// auto-configure the project as a Vite app and aborts with
-//   "The version of Vite used in the project (\"5.4.19\") cannot be
-//    automatically configured. Please update the Vite version to at least 6.0.0"
+// This file must stay: without it `wrangler deploy` tries to auto-configure the
+// project for Cloudflare's Vite integration, which needs Vite >= 6 — the reason
+// and the full settings are in docs/DEPLOYMENT.md.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "portfolio-88kbleirad",

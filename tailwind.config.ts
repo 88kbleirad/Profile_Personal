@@ -71,7 +71,6 @@ export default {
 					ring: 'hsl(var(--sidebar-ring))'
 				},
 
-				/* Catppuccin Mocha palette */
 				'ctp-rosewater': 'hsl(var(--ctp-rosewater))',
 				'ctp-flamingo': 'hsl(var(--ctp-flamingo))',
 				'ctp-pink': 'hsl(var(--ctp-pink))',
