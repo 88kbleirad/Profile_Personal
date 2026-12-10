@@ -33,6 +33,7 @@ export const handler = async (event: { httpMethod: string; body: string | null }
 
   const result = await handleContactRequest(event.body, {
     apiKey: readEnvValue("RESEND_API_KEY"),
+    fromEmail: readEnvValue("CONTACT_FROM_EMAIL"),
     destinationEmail: readEnvValue("DESTINATION_EMAIL") || DEFAULT_DESTINATION_EMAIL,
   });
 

@@ -156,10 +156,13 @@ npm run build
 npm run deploy                                    # npx wrangler deploy
 
 npx wrangler secret put RESEND_API_KEY            # once; the contact form is inert without it
+npx wrangler secret put CONTACT_FROM_EMAIL        # optional; defaults to Portfolio <contact@mail.88kbleirad-ltp.cv> once that domain is verified
 npx wrangler secret put DESTINATION_EMAIL         # optional, defaults to phonglt.23ns@vku.udn.vn
 ```
 
 Without `RESEND_API_KEY` the endpoint answers `422 {noApiKey: true}`, which the form turns into the "open your mail client" fallback. Locally the secrets come from `.dev.vars` (Wrangler) or `.env` (`npm run dev` / Netlify), so all three environments behave the same.
+
+The sender is `Portfolio <contact@mail.88kbleirad-ltp.cv>` (`DEFAULT_FROM_EMAIL` in `shared/contact.ts`, overridable per environment through `CONTACT_FROM_EMAIL`). Resend accepts it only while the `mail.88kbleirad-ltp.cv` domain stays verified under *Domains* in the Resend account; if the API refuses it (`403 … domain is not verified`) the send is retried as `onboarding@resend.dev` (`FALLBACK_FROM_EMAIL`, which Resend delivers only to the account owner's own address) and a warning is logged, so the form keeps working while DNS is off. When both attempts fail the endpoint answers `502` with Resend's message, and a successful send reports the address it actually used as `sender`. `reply_to` is always the visitor's address, so replying from the inbox reaches them directly.
 
 ## Content sources
 

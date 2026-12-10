@@ -13,6 +13,8 @@ export interface ContactPayload {
 export interface ContactConfig {
   /** Resend API key; when absent the request is answered with noApiKey: true (HTTP 422). */
   apiKey?: string;
+  /** Overrides DEFAULT_FROM_EMAIL. Must be an address on a domain verified in Resend. */
+  fromEmail?: string;
   /** Overrides DEFAULT_DESTINATION_EMAIL. */
   destinationEmail?: string;
 }
@@ -24,7 +26,40 @@ export interface ContactResult {
 
 export const DEFAULT_DESTINATION_EMAIL = "phonglt.23ns@vku.udn.vn";
 
+/**
+ * Sender shown in the recipient's inbox: the concern's own domain
+ * (`mail.88kbleirad-ltp.cv`, verified in the Resend account — Resend rejects any
+ * sender whose domain is not, see `FALLBACK_FROM_EMAIL`).
+ */
+export const DEFAULT_FROM_EMAIL = "Portfolio <contact@mail.88kbleirad-ltp.cv>";
+/** Resend's shared sender; it only delivers to the account owner's own address. */
+export const FALLBACK_FROM_EMAIL = "Portfolio Contact <onboarding@resend.dev>";
+
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** A Resend send attempt: its HTTP status and, on rejection, the API's message. */
+interface ResendSend {
+  ok: boolean;
+  status: number;
+  message?: string;
+}
+
+async function postResend(apiKey: string, body: Record<string, unknown>): Promise<ResendSend> {
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(body),
+  });
+
+  const data = (await res.json().catch(() => ({}))) as { message?: string };
+  return { ok: res.ok, status: res.status, message: data.message };
+}
+
+/** Resend's 403 message when the sender's domain is not verified in the account. */
+const UNVERIFIED_SENDER_RE = /domain is not verified/i;
 
 function escapeHtml(str: string): string {
   return str
@@ -251,6 +286,7 @@ export async function handleContactRequest(
   }
 
   const apiKey = (config.apiKey ?? "").trim();
+  const fromEmail = config.fromEmail?.trim() || DEFAULT_FROM_EMAIL;
   const destinationEmail = config.destinationEmail?.trim() || DEFAULT_DESTINATION_EMAIL;
 
   if (!apiKey) {
@@ -268,29 +304,26 @@ export async function handleContactRequest(
   const htmlContent = buildHtmlEmail(name, email, subject, message, destinationEmail);
   const emailSubject = `[Portfolio Contact] ${subject} — từ ${name}`;
 
+  const content = { to: [destinationEmail], reply_to: email, subject: emailSubject, html: htmlContent };
+
   try {
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from: "Portfolio Contact <onboarding@resend.dev>",
-        to: [destinationEmail],
-        reply_to: email,
-        subject: emailSubject,
-        html: htmlContent,
-      }),
-    });
+    let sender = fromEmail;
+    let send = await postResend(apiKey, { from: sender, ...content });
 
-    const resData = (await res.json().catch(() => ({}))) as { message?: string };
+    // Until `mail.88kbleirad-ltp.cv` is verified in Resend the custom sender is
+    // refused with a 403; `onboarding@resend.dev` keeps the form delivering
+    // meanwhile (it only reaches the Resend account's own address).
+    if (!send.ok && send.status === 403 && UNVERIFIED_SENDER_RE.test(send.message ?? "") && sender !== FALLBACK_FROM_EMAIL) {
+      console.warn(`Resend refused the sender "${sender}" (domain not verified); retrying as ${FALLBACK_FROM_EMAIL}.`);
+      sender = FALLBACK_FROM_EMAIL;
+      send = await postResend(apiKey, { from: sender, ...content });
+    }
 
-    if (!res.ok) {
-      console.error("Resend API error:", resData);
+    if (!send.ok) {
+      console.error("Resend API error:", send.message);
       return {
         statusCode: 502,
-        payload: { error: resData.message || "Lỗi khi gửi qua Resend API." },
+        payload: { error: send.message || "Lỗi khi gửi qua Resend API." },
       };
     }
 
@@ -298,7 +331,8 @@ export async function handleContactRequest(
       statusCode: 200,
       payload: {
         success: true,
-        message: "Email đã được gửi thành công đến " + destinationEmail,
+        sender,
+        message: `Email đã được gửi thành công đến ${destinationEmail} với người gửi ${sender}`,
       },
     };
   } catch (err: unknown) {
