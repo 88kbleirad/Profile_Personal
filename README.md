@@ -55,10 +55,18 @@ The UI implements the official **Catppuccin** palette supporting all 4 flavors, 
 ```
 Profile_Personal/
 ├── netlify.toml             # build settings + SPA rewrite for client-side routes
+├── wrangler.jsonc           # Cloudflare Workers deploy: static assets + /api/* routing
 ├── index.html               # document head (title, description, Open Graph)
 ├── public/
 │   ├── avatar.jpg           # profile photo
 │   └── robots.txt
+├── netlify/
+│   └── functions/
+│       └── contact.ts       # Netlify handler for POST /api/contact (read .env there)
+├── shared/
+│   └── contact.ts           # validation + Resend send, shared by both runtimes
+├── worker/
+│   └── index.ts             # Cloudflare Worker: assets + POST /api/contact
 ├── src/
 │   ├── App.tsx              # routes: / · /portfolio · 404
 │   ├── components/
@@ -133,6 +141,25 @@ npm run lint
 ```
 
 The rewrite only applies when no real file matches, so `/assets/*`, `/avatar.jpg` and other static files are still served directly. This is what makes a direct refresh of `/portfolio` (or any `?tab=` deep link) work in production.
+
+## Deployment (Cloudflare Workers)
+
+`wrangler.jsonc` is **required**: without a config file `wrangler deploy` tries to auto-configure the project as a Vite app and aborts with *"The version of Vite used in the project ("5.4.19") cannot be automatically configured. Please update the Vite version to at least 6.0.0"*, because Cloudflare's Vite integration needs Vite ≥ 6. An explicit config skips that detection — Vite stays on 5.
+
+The Worker (`worker/index.ts`) serves the built SPA from `dist/` through the assets binding and handles `POST /api/contact`:
+
+- `assets.not_found_handling: "single-page-application"` — the same deep-link behaviour as the Netlify rewrite (`/portfolio` and any `?tab=` link work on refresh).
+- `assets.run_worker_first: ["/api/*"]` — required, since the SPA fallback would otherwise answer `/api/*` with `index.html` (a 200 that the contact form would read as a successful send).
+
+```bash
+npm run build
+npm run deploy                                    # npx wrangler deploy
+
+npx wrangler secret put RESEND_API_KEY            # once; the contact form is inert without it
+npx wrangler secret put DESTINATION_EMAIL         # optional, defaults to phonglt.23ns@vku.udn.vn
+```
+
+Without `RESEND_API_KEY` the endpoint answers `422 {noApiKey: true}`, which the form turns into the "open your mail client" fallback. Locally the secrets come from `.dev.vars` (Wrangler) or `.env` (`npm run dev` / Netlify), so all three environments behave the same.
 
 ## Content sources
 

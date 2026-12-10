@@ -1,0 +1,21 @@
+// Cloudflare Workers deployment (static assets + the contact API).
+//
+// The config file must exist: without one, `wrangler deploy` tries to
+// auto-configure the project as a Vite app and aborts with
+//   "The version of Vite used in the project (\"5.4.19\") cannot be
+//    automatically configured. Please update the Vite version to at least 6.0.0"
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "portfolio-88kbleirad",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-10",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // Deep links such as /portfolio fall back to index.html (SPA routing).
+    "not_found_handling": "single-page-application",
+    // single-page-application hands unmatched paths to the assets server
+    // without invoking the Worker, so /api/* is routed to it explicitly.
+    "run_worker_first": ["/api/*"]
+  }
+}
