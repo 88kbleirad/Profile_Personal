@@ -8,8 +8,8 @@
  * encoder has to be installed. Pages are only visited — nothing is clicked,
  * typed or submitted, and no cookie/storage state is written to the site.
  *
- *   npm run screenshots                        # every section, both viewports
- *   npm run screenshots -- --viewport=mobile   # one viewport
+ *   npm run screenshots                        # every section, every viewport
+ *   npm run screenshots -- --viewport=laptop   # one viewport
  *   npm run screenshots -- --only=contact      # one section
  *   npm run screenshots -- --base-url=http://localhost:4173 --out=/tmp/shots
  */
@@ -34,6 +34,7 @@ const SECTIONS = [
 
 const VIEWPORTS = [
   { name: "desktop", width: 1920, height: 1080 },
+  { name: "laptop", width: 1366, height: 768 },
   { name: "mobile", width: 390, height: 844 },
 ];
 
