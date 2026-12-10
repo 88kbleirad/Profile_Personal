@@ -1,6 +1,91 @@
-# Profile Personal
+# Lê Thanh Phong — Portfolio
 
-Personal portfolio of **Lê Thanh Phong**, network engineer — built with **React + TypeScript + Vite**, styled with **Tailwind CSS** and **shadcn/ui**.
+Personal portfolio of **Lê Thanh Phong**, network engineer — built with **React + TypeScript + Vite**, styled with **Tailwind CSS** and **shadcn/ui**, and themed with the four **Catppuccin** flavours.
+
+**Live:** <https://88kbleirad-ltp.cv>
+
+![Portfolio landing page on desktop](docs/screenshots/desktop/home.webp)
+
+## Overview
+
+The site is a two-page single-page application: a compact personal landing page (`/`) and a portfolio (`/portfolio`) that shows one section at a time — **About · Skills · Projects · Learning · Contact** — switched from the navbar. Everything reads from one content module (`src/data/portfolio.ts`), so the page is data-driven rather than hard-coded markup.
+
+Each portfolio tab is a deep link (`/portfolio?tab=projects`), so a section can be shared, refreshed and reached with the browser Back/Forward buttons; an unknown `?tab=` value falls back to `about`. Switching panels is a single horizontal slide in the direction of the tab index picked, and it is dropped entirely under `prefers-reduced-motion: reduce`.
+
+The interface is themed with the official Catppuccin palette — Latte, Frappé, Macchiato and Mocha — with Light / Dark / System modes stored in local storage and a live `prefers-color-scheme` listener. The contact form is live: it validates in the browser, posts to `/api/contact`, and is delivered with Resend, with a "open your mail client" fallback whenever the API key is missing.
+
+## Features
+
+- **Landing page** — intro, focus areas, social links, a call to action into the portfolio and three featured repositories.
+- **Five portfolio sections** — About, Skills, Projects, Learning and Contact, one at a time on a horizontal track.
+- **Deep-linkable tabs** — `/portfolio?tab=<id>` is the only source of tab state, so refresh, sharing and Back/Forward all work; unknown values fall back to `about`.
+- **Slide motion that never queues** — one transition per click, in the tab direction, with the leaving panel `inert` and `aria-hidden` while it moves; the stage eases between panel heights so the page does not jump.
+- **Reduced-motion support** — `prefers-reduced-motion: reduce` swaps panels in place, live, including when the setting changes while the page is open.
+- **Four Catppuccin flavours** plus Light / Dark / System, persisted in local storage.
+- **Skills matrix** — grouped group → sub-group → tool, each tool with a real brand glyph from Simple Icons or a semantic Lucide icon, and a contrast-checked brand colour.
+- **Project cards** — repository thumbnail, tech tags and a source link per repository, with a demo link only when a public demo exists.
+- **Working contact form** — client validation, `POST /api/contact`, Resend delivery, and a mail-client fallback when no API key is configured server-side.
+- **SPA deep links in production** — `/portfolio` and any `?tab=` URL survive a hard refresh on both deployment targets.
+
+## Screenshots
+
+Every image below was captured from the live deployment at <https://88kbleirad-ltp.cv> by `scripts/screenshots.mjs` (Playwright + Chromium). Nothing is mocked: the script waits for web fonts, the lazily loaded project thumbnails and every running animation before it shoots, and never submits the contact form.
+
+### Desktop — 1920 × 1080
+
+#### Landing page — `/`
+
+![Landing page, desktop](docs/screenshots/desktop/home.webp)
+
+#### About — `/portfolio?tab=about`
+
+![About section, desktop](docs/screenshots/desktop/about.webp)
+
+#### Skills — `/portfolio?tab=skills`
+
+![Skills section, desktop](docs/screenshots/desktop/skills.webp)
+
+#### Projects — `/portfolio?tab=projects`
+
+![Projects section, desktop](docs/screenshots/desktop/projects.webp)
+
+#### Learning — `/portfolio?tab=learning`
+
+![Learning section, desktop](docs/screenshots/desktop/learning.webp)
+
+#### Contact — `/portfolio?tab=contact`
+
+![Contact section, desktop](docs/screenshots/desktop/contact.webp)
+
+### Mobile responsive preview — 390 × 844
+
+| Landing page — `/` | About — `/portfolio?tab=about` |
+|---|---|
+| ![Landing page, mobile](docs/screenshots/mobile/home.webp) | ![About section, mobile](docs/screenshots/mobile/about.webp) |
+
+| Skills — `/portfolio?tab=skills` | Projects — `/portfolio?tab=projects` |
+|---|---|
+| ![Skills section, mobile](docs/screenshots/mobile/skills.webp) | ![Projects section, mobile](docs/screenshots/mobile/projects.webp) |
+
+| Learning — `/portfolio?tab=learning` | Contact — `/portfolio?tab=contact` |
+|---|---|
+| ![Learning section, mobile](docs/screenshots/mobile/learning.webp) | ![Contact section, mobile](docs/screenshots/mobile/contact.webp) |
+
+### Regenerating the screenshots
+
+```bash
+npm run screenshots                                     # all sections, both viewports
+npm run screenshots -- --viewport=mobile                # one viewport
+npm run screenshots -- --only=projects,contact          # one or more sections
+npm run screenshots -- --base-url=http://localhost:4173 # shoot a local build instead
+npm run screenshots -- --quality=90 --out=/tmp/shots    # WebP quality and output root
+```
+
+- Requires the Chromium that ships with Playwright — install it once with `npx playwright install chromium`.
+- Writes `docs/screenshots/<desktop|mobile>/<section>.webp`, where `<section>` is `home`, `about`, `skills`, `projects`, `learning` or `contact`.
+- Full-page WebP, encoded by Chromium itself (`Page.captureScreenshot`), so no image encoder has to be installed; overlay scrollbars are enabled for the run so a shot is exactly as wide as the viewport it was taken at.
+- The theme mode defaults to `system`, so the run emulates a dark OS preference — that renders **Mocha**, the flavour the design documents as its default. Only browser settings are emulated; no cookie or storage state is written to the site.
+- The default base URL is the production site. Point `--base-url` at `npm run preview` (or any deploy) to shoot another build.
 
 ## Tech Stack
 
@@ -50,6 +135,24 @@ The UI implements the official **Catppuccin** palette supporting all 4 flavors, 
 - **Layout:** the effect lives in its own viewport (`overflow: hidden`) with a small padding matched by an equal negative margin, so the slide can never widen the page and focus rings still have room at the edges. The viewport eases from the height of the panel leaving to the height of the panel arriving on the slide clock, so switching between panels of different heights does not yank the page; at rest it is `auto`, so long panels keep scrolling and the footer stays below them.
 - `prefers-reduced-motion: reduce` drops the slide entirely — panels swap in place, with no waiting on a transition — and it is honoured live, including when the setting changes while the page is open.
 
+## Deployment architecture
+
+The production deployment at <https://88kbleirad-ltp.cv> is a **Cloudflare Workers** project (`portfolio-88kbleirad`): one Worker answers both the static site and the contact API. `npm run build` produces `dist/`, and `wrangler deploy` uploads the Worker together with those assets.
+
+```mermaid
+flowchart LR
+  B[Browser] -->|GET / · /portfolio?tab=…| W[Cloudflare Worker<br/>portfolio-88kbleirad]
+  W -->|assets binding + SPA fallback| A[dist/ static SPA]
+  B -->|POST /api/contact| W
+  W --> C[shared/contact.ts<br/>validate + sanitize]
+  C -->|Resend API| R[Resend]
+  R --> M[(Destination inbox)]
+  B -.->|alternative target| N[Netlify<br/>dist/ + netlify/functions/contact.ts]
+  N --> C
+```
+
+Both targets share the same validation and send path (`shared/contact.ts`) — only the thin request handler differs (`worker/index.ts` for Cloudflare, `netlify/functions/contact.ts` for Netlify). Details for each target are in the two sections below.
+
 ## Project Structure
 
 ```
@@ -60,6 +163,10 @@ Profile_Personal/
 ├── public/
 │   ├── avatar.jpg           # profile photo
 │   └── robots.txt
+├── docs/
+│   └── screenshots/         # README screenshots: desktop/ · mobile/ *.webp
+├── scripts/
+│   └── screenshots.mjs      # Playwright capture of the deployed site (npm run screenshots)
 ├── netlify/
 │   └── functions/
 │       └── contact.ts       # Netlify handler for POST /api/contact (read .env there)
