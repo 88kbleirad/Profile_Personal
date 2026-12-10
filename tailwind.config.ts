@@ -1,23 +1,18 @@
 import type { Config } from "tailwindcss";
 import tailwindcssAnimate from "tailwindcss-animate";
 
+import { TAB_DURATION_MS } from "./src/lib/motion";
+
+/* Catppuccin Mocha twice: `ctp-*` is the palette itself, the semantic names
+   (background/card/primary/...) are what shadcn/ui consumes. Same HSL variables. */
 export default {
 	darkMode: ["class"],
 	content: [
-		"./pages/**/*.{ts,tsx}",
-		"./components/**/*.{ts,tsx}",
-		"./app/**/*.{ts,tsx}",
+		"./index.html",
 		"./src/**/*.{ts,tsx}",
 	],
 	prefix: "",
 	theme: {
-		container: {
-			center: true,
-			padding: '2rem',
-			screens: {
-				'2xl': '1400px'
-			}
-		},
 		extend: {
 			colors: {
 				border: 'hsl(var(--border))',
@@ -37,6 +32,18 @@ export default {
 					DEFAULT: 'hsl(var(--destructive))',
 					foreground: 'hsl(var(--destructive-foreground))'
 				},
+				success: {
+					DEFAULT: 'hsl(var(--success))',
+					foreground: 'hsl(var(--success-foreground))'
+				},
+				info: {
+					DEFAULT: 'hsl(var(--info))',
+					foreground: 'hsl(var(--info-foreground))'
+				},
+				warning: {
+					DEFAULT: 'hsl(var(--warning))',
+					foreground: 'hsl(var(--warning-foreground))'
+				},
 				muted: {
 					DEFAULT: 'hsl(var(--muted))',
 					foreground: 'hsl(var(--muted-foreground))'
@@ -53,12 +60,6 @@ export default {
 					DEFAULT: 'hsl(var(--card))',
 					foreground: 'hsl(var(--card-foreground))'
 				},
-				'tech-blue': 'hsl(var(--tech-blue))',
-				'tech-purple': 'hsl(var(--tech-purple))',
-				'tech-cyan': 'hsl(var(--tech-cyan))',
-				'navy-dark': 'hsl(var(--navy-dark))',
-				'navy-medium': 'hsl(var(--navy-medium))',
-				'navy-light': 'hsl(var(--navy-light))',
 				sidebar: {
 					DEFAULT: 'hsl(var(--sidebar-background))',
 					foreground: 'hsl(var(--sidebar-foreground))',
@@ -68,51 +69,45 @@ export default {
 					'accent-foreground': 'hsl(var(--sidebar-accent-foreground))',
 					border: 'hsl(var(--sidebar-border))',
 					ring: 'hsl(var(--sidebar-ring))'
-				}
+				},
+
+				/* Catppuccin Mocha palette */
+				'ctp-rosewater': 'hsl(var(--ctp-rosewater))',
+				'ctp-flamingo': 'hsl(var(--ctp-flamingo))',
+				'ctp-pink': 'hsl(var(--ctp-pink))',
+				'ctp-mauve': 'hsl(var(--ctp-mauve))',
+				'ctp-red': 'hsl(var(--ctp-red))',
+				'ctp-maroon': 'hsl(var(--ctp-maroon))',
+				'ctp-peach': 'hsl(var(--ctp-peach))',
+				'ctp-yellow': 'hsl(var(--ctp-yellow))',
+				'ctp-green': 'hsl(var(--ctp-green))',
+				'ctp-teal': 'hsl(var(--ctp-teal))',
+				'ctp-sky': 'hsl(var(--ctp-sky))',
+				'ctp-sapphire': 'hsl(var(--ctp-sapphire))',
+				'ctp-blue': 'hsl(var(--ctp-blue))',
+				'ctp-lavender': 'hsl(var(--ctp-lavender))',
+				'ctp-text': 'hsl(var(--ctp-text))',
+				'ctp-subtext1': 'hsl(var(--ctp-subtext1))',
+				'ctp-subtext0': 'hsl(var(--ctp-subtext0))',
+				'ctp-overlay2': 'hsl(var(--ctp-overlay2))',
+				'ctp-overlay1': 'hsl(var(--ctp-overlay1))',
+				'ctp-overlay0': 'hsl(var(--ctp-overlay0))',
+				'ctp-surface2': 'hsl(var(--ctp-surface2))',
+				'ctp-surface1': 'hsl(var(--ctp-surface1))',
+				'ctp-surface0': 'hsl(var(--ctp-surface0))',
+				'ctp-base': 'hsl(var(--ctp-base))',
+				'ctp-mantle': 'hsl(var(--ctp-mantle))',
+				'ctp-crust': 'hsl(var(--ctp-crust))'
 			},
 			borderRadius: {
 				lg: 'var(--radius)',
-				md: 'calc(var(--radius) - 2px)',
-				sm: 'calc(var(--radius) - 4px)'
+				md: 'var(--radius)',
+				sm: 'var(--radius)'
 			},
-			keyframes: {
-				'accordion-down': {
-					from: { height: '0' },
-					to: { height: 'var(--radix-accordion-content-height)' }
-				},
-				'accordion-up': {
-					from: { height: 'var(--radix-accordion-content-height)' },
-					to: { height: '0' }
-				},
-				'fade-in': {
-					'0%': { opacity: '0', transform: 'translateY(20px)' },
-					'100%': { opacity: '1', transform: 'translateY(0)' }
-				},
-				'slide-in': {
-					'0%': { opacity: '0', transform: 'translateX(-30px)' },
-					'100%': { opacity: '1', transform: 'translateX(0)' }
-				},
-				'float': {
-					'0%, 100%': { transform: 'translateY(0px)' },
-					'50%': { transform: 'translateY(-10px)' }
-				},
-				'glow': {
-					'0%, 100%': { boxShadow: '0 0 20px hsl(var(--tech-blue) / 0.3)' },
-					'50%': { boxShadow: '0 0 30px hsl(var(--tech-blue) / 0.5)' }
-				}
-			},
-			animation: {
-				'accordion-down': 'accordion-down 0.2s ease-out',
-				'accordion-up': 'accordion-up 0.2s ease-out',
-				'fade-in': 'fade-in 0.6s ease-out',
-				'slide-in': 'slide-in 0.5s ease-out',
-				'float': 'float 6s ease-in-out infinite',
-				'glow': 'glow 2s ease-in-out infinite alternate'
-			},
-			backgroundImage: {
-				'gradient-tech': 'var(--gradient-tech)',
-				'gradient-hero': 'var(--gradient-hero)',
-				'gradient-card': 'var(--gradient-card)'
+			transitionDuration: {
+				/* Navbar chrome (tab links) moves on the tab clock; the panel slide itself is
+				   driven from src/components/TabPanelStage.tsx with the same token. */
+				tab: `${TAB_DURATION_MS}ms`
 			}
 		}
 	},

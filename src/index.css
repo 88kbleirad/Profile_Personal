@@ -2,118 +2,183 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
-All colors MUST be HSL.
-*/
+/* Catppuccin 4-Flavors Theme Palette (Latte, Frappé, Macchiato, Mocha)
+   Official HSL values from https://github.com/catppuccin/palette */
 
 @layer base {
-  :root {
-    /* Catppuccin Mocha Theme Colors */
-    --background: 240 21% 15%;
-    --foreground: 226 64% 88%;
-
-    --card: 232 23% 18%;
-    --card-foreground: 226 64% 88%;
-
-    --popover: 232 23% 18%;
-    --popover-foreground: 226 64% 88%;
-
-    --primary: 217 92% 76%;
-    --primary-foreground: 240 21% 15%;
-
-    --secondary: 233 13% 41%;
-    --secondary-foreground: 226 64% 88%;
-
-    --muted: 233 13% 41%;
-    --muted-foreground: 227 35% 80%;
-
-    --accent: 267 84% 81%;
-    --accent-foreground: 240 21% 15%;
-
-    --destructive: 343 81% 75%;
-    --destructive-foreground: 240 21% 15%;
-
-    --border: 237 16% 23%;
-    --input: 237 16% 23%;
-    --ring: 217 92% 76%;
-
-    /* Catppuccin Mocha Tech Colors */
-    --tech-blue: 217 92% 76%;
-    --tech-purple: 267 84% 81%;
-    --tech-cyan: 189 71% 73%;
-    --tech-green: 115 54% 76%;
-    --tech-peach: 23 92% 75%;
-    --navy-dark: 240 21% 15%;
-    --navy-medium: 232 23% 18%;
-    --navy-light: 237 16% 23%;
-    
-    /* Gradients with Catppuccin colors */
-    --gradient-tech: linear-gradient(135deg, hsl(var(--tech-blue)), hsl(var(--tech-purple)));
-    --gradient-hero: linear-gradient(135deg, hsl(var(--navy-dark)), hsl(var(--navy-medium)));
-    --gradient-card: linear-gradient(145deg, hsl(var(--navy-medium)), hsl(var(--navy-light)));
-    --gradient-accent: linear-gradient(135deg, hsl(var(--tech-cyan)), hsl(var(--tech-blue)));
-    
-    /* Animations */
-    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    --glow-blue: 0 0 20px hsl(var(--tech-blue) / 0.3);
-    --glow-purple: 0 0 20px hsl(var(--tech-purple) / 0.3);
-    --glow-cyan: 0 0 20px hsl(var(--tech-cyan) / 0.3);
-
-    --radius: 0.5rem;
-
-    --sidebar-background: 0 0% 98%;
-
-    --sidebar-foreground: 240 5.3% 26.1%;
-
-    --sidebar-primary: 240 5.9% 10%;
-
-    --sidebar-primary-foreground: 0 0% 98%;
-
-    --sidebar-accent: 240 4.8% 95.9%;
-
-    --sidebar-accent-foreground: 240 5.9% 10%;
-
-    --sidebar-border: 220 13% 91%;
-
-    --sidebar-ring: 217.2 91.2% 59.8%;
+  /* Default: Mocha (Dark - High Contrast) */
+  :root,
+  [data-theme="mocha"] {
+    color-scheme: dark;
+    --ctp-rosewater: 9.60 55.56% 91.18%;
+    --ctp-flamingo: 0.00 58.73% 87.65%;
+    --ctp-pink: 316.47 71.83% 86.08%;
+    --ctp-mauve: 267.41 83.51% 80.98%;
+    --ctp-red: 343.27 81.25% 74.90%;
+    --ctp-maroon: 350.40 65.22% 77.45%;
+    --ctp-peach: 22.96 92.00% 75.49%;
+    --ctp-yellow: 41.35 86.05% 83.14%;
+    --ctp-green: 115.45 54.10% 76.08%;
+    --ctp-teal: 170.00 57.35% 73.33%;
+    --ctp-sky: 189.18 71.01% 72.94%;
+    --ctp-sapphire: 198.50 75.95% 69.02%;
+    --ctp-blue: 217.17 91.87% 75.88%;
+    --ctp-lavender: 231.89 97.37% 85.10%;
+    --ctp-text: 226.15 63.93% 88.04%;
+    --ctp-subtext1: 226.67 35.29% 80.00%;
+    --ctp-subtext0: 227.65 23.61% 71.76%;
+    --ctp-overlay2: 228.39 16.76% 63.73%;
+    --ctp-overlay1: 229.66 12.78% 55.49%;
+    --ctp-overlay0: 230.77 10.74% 47.45%;
+    --ctp-surface2: 232.50 12.00% 39.22%;
+    --ctp-surface1: 234.29 13.21% 31.18%;
+    --ctp-surface0: 236.84 16.24% 22.94%;
+    --ctp-base: 240.00 21.05% 14.90%;
+    --ctp-mantle: 240.00 21.31% 11.96%;
+    --ctp-crust: 240.00 22.73% 8.63%;
   }
 
-  .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
+  /* Macchiato (Medium Dark) */
+  [data-theme="macchiato"] {
+    color-scheme: dark;
+    --ctp-rosewater: 10.00 57.69% 89.80%;
+    --ctp-flamingo: 0.00 58.33% 85.88%;
+    --ctp-pink: 316.07 73.68% 85.10%;
+    --ctp-mauve: 266.51 82.69% 79.61%;
+    --ctp-red: 351.18 73.91% 72.94%;
+    --ctp-maroon: 355.06 71.43% 76.67%;
+    --ctp-peach: 21.36 85.51% 72.94%;
+    --ctp-yellow: 40.25 69.91% 77.84%;
+    --ctp-green: 105.22 48.25% 71.96%;
+    --ctp-teal: 171.08 46.84% 69.02%;
+    --ctp-sky: 188.78 59.42% 72.94%;
+    --ctp-sapphire: 198.64 65.61% 69.22%;
+    --ctp-blue: 220.19 82.81% 74.90%;
+    --ctp-lavender: 234.46 82.28% 84.51%;
+    --ctp-text: 227.44 68.25% 87.65%;
+    --ctp-subtext1: 228.00 39.22% 80.00%;
+    --ctp-subtext0: 227.37 26.76% 72.16%;
+    --ctp-overlay2: 228.33 20.00% 64.71%;
+    --ctp-overlay1: 227.65 15.45% 56.86%;
+    --ctp-overlay0: 230.32 12.35% 49.22%;
+    --ctp-surface2: 229.66 13.74% 41.37%;
+    --ctp-surface1: 231.11 15.61% 33.92%;
+    --ctp-surface0: 230.40 18.80% 26.08%;
+    --ctp-base: 231.82 23.40% 18.43%;
+    --ctp-mantle: 233.33 23.08% 15.29%;
+    --ctp-crust: 235.71 22.58% 12.16%;
+  }
 
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
+  /* Frappe (Soft Dark) */
+  [data-theme="frappe"] {
+    color-scheme: dark;
+    --ctp-rosewater: 10.29 57.38% 88.04%;
+    --ctp-flamingo: 0.00 58.54% 83.92%;
+    --ctp-pink: 316.00 73.17% 83.92%;
+    --ctp-mauve: 276.67 59.02% 76.08%;
+    --ctp-red: 358.81 67.79% 70.78%;
+    --ctp-maroon: 357.78 65.85% 75.88%;
+    --ctp-peach: 20.33 79.08% 70.00%;
+    --ctp-yellow: 39.53 62.04% 73.14%;
+    --ctp-green: 95.83 43.90% 67.84%;
+    --ctp-teal: 171.55 39.23% 64.51%;
+    --ctp-sky: 189.09 47.83% 72.94%;
+    --ctp-sapphire: 198.62 55.41% 69.22%;
+    --ctp-blue: 221.63 74.24% 74.12%;
+    --ctp-lavender: 238.91 66.27% 83.73%;
+    --ctp-text: 227.23 70.15% 86.86%;
+    --ctp-subtext1: 226.67 43.69% 79.80%;
+    --ctp-subtext0: 228.29 29.50% 72.75%;
+    --ctp-overlay2: 227.69 22.29% 65.69%;
+    --ctp-overlay1: 226.67 16.98% 58.43%;
+    --ctp-overlay0: 229.09 13.36% 51.57%;
+    --ctp-surface2: 228.00 13.27% 44.31%;
+    --ctp-surface1: 227.14 14.74% 37.25%;
+    --ctp-surface0: 230.00 15.58% 30.20%;
+    --ctp-base: 229.09 18.64% 23.14%;
+    --ctp-mantle: 230.53 18.81% 19.80%;
+    --ctp-crust: 229.41 19.54% 17.06%;
+  }
 
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
+  /* Latte (Light) */
+  [data-theme="latte"] {
+    color-scheme: light;
+    --ctp-rosewater: 10.80 58.82% 66.67%;
+    --ctp-flamingo: 0.00 59.76% 66.86%;
+    --ctp-pink: 316.03 73.42% 69.02%;
+    --ctp-mauve: 266.04 85.05% 58.04%;
+    --ctp-red: 347.08 86.67% 44.12%;
+    --ctp-maroon: 354.78 76.30% 58.63%;
+    --ctp-peach: 21.98 99.18% 51.96%;
+    --ctp-yellow: 34.95 76.98% 49.41%;
+    --ctp-green: 109.23 57.64% 39.80%;
+    --ctp-teal: 183.23 73.86% 34.51%;
+    --ctp-sky: 197.07 96.57% 45.69%;
+    --ctp-sapphire: 188.86 69.95% 41.76%;
+    --ctp-blue: 219.91 91.49% 53.92%;
+    --ctp-lavender: 230.94 97.20% 71.96%;
+    --ctp-text: 233.79 16.02% 35.49%;
+    --ctp-subtext1: 233.33 12.80% 41.37%;
+    --ctp-subtext0: 232.80 10.37% 47.25%;
+    --ctp-overlay2: 232.17 9.62% 53.14%;
+    --ctp-overlay1: 231.43 10.05% 59.02%;
+    --ctp-overlay0: 228.00 11.24% 65.10%;
+    --ctp-surface2: 226.67 12.16% 70.98%;
+    --ctp-surface1: 225.00 13.56% 76.86%;
+    --ctp-surface0: 222.86 15.91% 82.75%;
+    --ctp-base: 220.00 23.08% 94.90%;
+    --ctp-mantle: 220.00 21.95% 91.96%;
+    --ctp-crust: 220.00 20.69% 88.63%;
+  }
 
-    --primary: 210 40% 98%;
-    --primary-foreground: 222.2 47.4% 11.2%;
+  /* Semantic tokens (shadcn/ui contract) derived from active flavor */
+  :root {
+    --background: var(--ctp-base);
+    --foreground: var(--ctp-text);
 
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
+    --card: var(--ctp-surface0);
+    --card-foreground: var(--ctp-text);
 
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
+    --popover: var(--ctp-surface0);
+    --popover-foreground: var(--ctp-text);
 
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
+    --primary: var(--ctp-blue);
+    --primary-foreground: var(--ctp-base);
 
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
+    --secondary: var(--ctp-surface1);
+    --secondary-foreground: var(--ctp-text);
 
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 212.7 26.8% 83.9%;
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --muted: var(--ctp-surface1);
+    --muted-foreground: var(--ctp-subtext1);
+
+    --accent: var(--ctp-mauve);
+    --accent-foreground: var(--ctp-base);
+
+    --destructive: var(--ctp-red);
+    --destructive-foreground: var(--ctp-base);
+
+    --success: var(--ctp-green);
+    --success-foreground: var(--ctp-base);
+    --info: var(--ctp-sapphire);
+    --info-foreground: var(--ctp-base);
+    --warning: var(--ctp-yellow);
+    --warning-foreground: var(--ctp-base);
+
+    --border: var(--ctp-surface1);
+    --input: var(--ctp-surface1);
+    --ring: var(--ctp-lavender);
+
+    /* Square corners invariant */
+    --radius: 0rem;
+
+    --sidebar-background: var(--ctp-mantle);
+    --sidebar-foreground: var(--ctp-text);
+    --sidebar-primary: var(--ctp-blue);
+    --sidebar-primary-foreground: var(--ctp-base);
+    --sidebar-accent: var(--ctp-surface0);
+    --sidebar-accent-foreground: var(--ctp-text);
+    --sidebar-border: var(--ctp-surface1);
+    --sidebar-ring: var(--ctp-blue);
   }
 }
 
@@ -124,5 +189,21 @@ All colors MUST be HSL.
 
   body {
     @apply bg-background text-foreground;
+  }
+
+  :focus-visible {
+    outline: 2px solid hsl(var(--ctp-lavender));
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }

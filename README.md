@@ -1,65 +1,94 @@
 # Profile Personal
 
-A personal portfolio website built with **React + TypeScript + Vite**, styled with **Tailwind CSS** and using the **shadcn/ui** component library.
+Personal portfolio of **Lê Thanh Phong**, network engineer — built with **React + TypeScript + Vite**, styled with **Tailwind CSS** and **shadcn/ui**.
 
 ## Tech Stack
 
 - **React** – library for building user interfaces
 - **TypeScript** – static type checking for JavaScript
 - **Vite** – fast build tool & dev server
+- **React Router** – client-side routing for the two pages
 - **Tailwind CSS** – utility-first CSS framework
 - **shadcn/ui** – pre-built, customizable UI components
+- **Simple Icons** – CC0 brand glyphs for the tools listed under Skills, bundled at build time (nothing is fetched from a third-party host)
 - **ESLint** – code quality and linting
+
+## Pages & routing
+
+The site has exactly two pages:
+
+| Route | Page | Content |
+|---|---|---|
+| `/` | `src/pages/Profile.tsx` | Compact intro (about half the desktop viewport, natural height on mobile): name, avatar, short intro, focus areas, social links, CTA into the portfolio, and three featured repositories |
+| `/portfolio` | `src/pages/Portfolio.tsx` | One section at a time, switched from the navbar: **About · Skills · Projects · Learning · Contact** |
+
+Tab state lives in the URL (`/portfolio?tab=projects`), so tabs can be deep-linked, refreshed and navigated with the browser Back/Forward buttons. An unknown `?tab=` value falls back to `about` and normalises the URL. The panels share one horizontal track a viewport wide, so at most two are on screen during a switch; the one on its way out is `inert` and `aria-hidden` from the moment it starts moving.
+
+Content is data-driven: `src/data/portfolio.ts` holds the profile facts, social links, skills, the five repositories and the contact details. Section markup lives in `src/sections/`, shared chrome in `src/components/`.
+
+The Skills list is grouped in three levels — group → sub-group → tool — and every tool carries its own icon: a brand glyph (`{ brand: "cisco" }`, resolved by `src/components/icons/SkillGlyph.tsx`) when the tool has a logo Simple Icons ships, otherwise a semantic Lucide icon (`{ lucide: Router }`). A brand colour is kept only when it stays legible on the tile (WCAG 3:1 for graphics); darker ones fall back to `hsl(var(--ctp-text))` rather than being flattened or filtered.
+
+## Design System
+
+The UI implements the official **Catppuccin** palette supporting all 4 flavors, with dynamic **Light / Dark / System** modes:
+
+| Flavor | Mode | Background | Accent |
+|---|---|---|---|
+| **Latte** | Light | `#eff1f5` | `#1e66f5` (Blue) |
+| **Frappé** | Soft Dark | `#303446` | `#8caaee` (Blue) |
+| **Macchiato** | Medium Dark | `#24273a` | `#8aadf4` (Blue) |
+| **Mocha** (Default) | Deep Dark | `#1e1e2e` | `#89b4fa` (Blue) |
+
+- **Theme Switcher:** Located in the site header (`src/components/ThemeToggle.tsx`), allowing instant switching between modes (Light, Dark, System) and flavors (Latte, Frappé, Macchiato, Mocha) with local storage persistence and OS `prefers-color-scheme` live tracking.
+- `src/index.css` holds the raw palette (`--ctp-*` for all 4 flavors converted to exact HSL) plus the semantic tokens (`--background`, `--card`, `--primary`, …) that shadcn/ui components consume via `tailwind.config.ts`.
+- Surfaces: `base` page background, `mantle` navbar and footer, `crust` image frames, `surface0` cards/panels/inputs, `surface1` borders, `surface2` strong borders.
+- Accents: `blue` (primary), `mauve` (accent), `sky` / `green` / `yellow` / `red` (status), `lavender` (focus ring and active tab).
+- **Square corners are an invariant.** `--radius: 0rem` zeroes every Tailwind radius utility; do not add `rounded-full`, `rounded-xl`, arbitrary radii (`rounded-[…]`) or raw `border-radius`.
+- Use the palette tokens (`bg-ctp-surface0`, `text-ctp-subtext1`, `border-ctp-surface1`, …) — never Tailwind's default palette (`bg-green-500`) or hex literals.
+- **Motion:** a tab switch drags the whole content area sideways — the panels sit in one flex track, each exactly a viewport wide, and a switch is one transition on `transform: translateX()` over a full width in `400ms ease-in-out`, both panels moving at once. Nothing fades and nothing moves vertically: content stays at `opacity: 1` throughout. `src/lib/motion.ts` holds the duration and the easing once; `tailwind.config.ts` derives the `duration-tab` utility for the navbar chrome from the same token.
+- **One switch at a time:** the URL is the only request, and `TabPanelStage.tsx` is the only thing acting on it. A switch has three steps: park (both panels in place, transition off), move (transition on, one full width), reset (leaving panel dropped, position normalised with the transition off again) — so a click produces exactly one slide, in the direction of the tab index picked, and never a snap back afterwards. A click that lands mid-move is taken up right after that move, and only the last one is kept: nothing queues up and no intermediate tab is ever slid past. Clicking the tab already in view does nothing at all.
+- **Layout:** the effect lives in its own viewport (`overflow: hidden`) with a small padding matched by an equal negative margin, so the slide can never widen the page and focus rings still have room at the edges. The viewport eases from the height of the panel leaving to the height of the panel arriving on the slide clock, so switching between panels of different heights does not yank the page; at rest it is `auto`, so long panels keep scrolling and the footer stays below them.
+- `prefers-reduced-motion: reduce` drops the slide entirely — panels swap in place, with no waiting on a transition — and it is honoured live, including when the setting changes while the page is open.
 
 ## Project Structure
 
 ```
 Profile_Personal/
-├── components.json          # shadcn/ui configuration
-├── eslint.config.js         # ESLint configuration
-├── index.html                # Root HTML file
-├── package.json               # Project metadata & dependencies
-├── package-lock.json
-├── postcss.config.js         # PostCSS config (used by Tailwind)
-├── public/                    # Static assets
-│   ├── placeholder.svg
-│   ├── robots.txt
-│   └── vite.svg
+├── netlify.toml             # build settings + SPA rewrite for client-side routes
+├── index.html               # document head (title, description, Open Graph)
+├── public/
+│   ├── avatar.jpg           # profile photo
+│   └── robots.txt
 ├── src/
-│   ├── App.css
-│   ├── App.tsx                # Root application component
-│   ├── assets/                # Images and static assets used in code
-│   │   └── react.svg
-│   ├── components/            # Main UI section components
-│   │   ├── AboutSection.tsx
-│   │   ├── ContactSection.tsx
-│   │   ├── Footer.tsx
-│   │   ├── HeroSection.tsx
-│   │   ├── Navigation.tsx
-│   │   ├── ProjectsSection.tsx
-│   │   ├── SkillsSection.tsx
-│   │   └── ui/                # Reusable UI component library (shadcn/ui)
-│   │       ├── accordion.tsx
-│   │       ├── alert-dialog.tsx
-│   │       ├── alert.tsx
-│   │       ├── ... (other UI components)
-│   │       └── use-toast.ts
-│   ├── hooks/                  # Custom React hooks
+│   ├── App.tsx              # routes: / · /portfolio · 404
+│   ├── components/
+│   │   ├── PanelHeader.tsx  # heading used by every portfolio panel
+│   │   ├── ProjectCard.tsx  # repository card (thumbnail, tech, source link)
+│   │   ├── SiteFooter.tsx   # mantle footer: links + social profiles
+│   │   ├── SiteHeader.tsx   # mantle navbar shell
+│   │   ├── SocialLinks.tsx  # GitHub · Reddit · Facebook · LinkedIn · X
+│   │   ├── TabNav.tsx       # the five portfolio tabs
+│   │   ├── TabPanelStage.tsx # slide viewport, panel track, switch state
+│   │   ├── icons/           # brand glyphs: social marks + SkillGlyph for the tool logos
+│   │   └── ui/              # shadcn/ui primitives
+│   ├── data/
+│   │   └── portfolio.ts     # single source of truth for all content
+│   ├── hooks/
+│   │   ├── use-prefers-reduced-motion.ts # live reduced-motion flag
 │   │   ├── use-mobile.tsx
 │   │   └── use-toast.ts
-│   ├── index.css               # Global stylesheet (Tailwind directives)
 │   ├── lib/
-│   │   └── utils.ts            # Shared utility functions
-│   ├── main.tsx                # Application entry point
-│   ├── pages/                  # Application pages/routes
-│   │   ├── Index.tsx
-│   │   └── NotFound.tsx
-│   └── vite-env.d.ts           # Vite type declarations
-├── tailwind.config.ts          # Tailwind CSS configuration
-├── tsconfig.app.json           # TypeScript config for the app
-├── tsconfig.json                # Base TypeScript configuration
-├── tsconfig.node.json           # TypeScript config for the Node environment
-└── vite.config.ts               # Vite configuration
+│   │   ├── motion.ts        # tab timing tokens, shared by CSS and JS
+│   │   └── utils.ts
+│   ├── pages/
+│   │   ├── Portfolio.tsx    # /portfolio — tabbed content
+│   │   ├── Profile.tsx      # / — personal intro
+│   │   └── NotFound.tsx     # 404
+│   ├── sections/            # AboutPanel · SkillsPanel · ProjectsPanel · LearningPanel · ContactPanel
+│   ├── index.css            # Catppuccin Mocha tokens + base layer
+│   └── main.tsx             # application entry point
+├── tailwind.config.ts       # palette, radius scale, animation
+└── vite.config.ts           # Vite configuration
 ```
 
 ## Installation
@@ -84,7 +113,7 @@ Once running, open the URL shown in the terminal (usually `http://localhost:5173
 npm run build
 ```
 
-The build output will be generated in the `dist/` folder.
+The build output is generated in the `dist/` folder.
 
 ## Lint the Codebase
 
@@ -92,17 +121,19 @@ The build output will be generated in the `dist/` folder.
 npm run lint
 ```
 
-## Main Components
+## Deployment (Netlify)
 
-| Component | Description |
-|---|---|
-| `HeroSection.tsx` | Header/banner introduction section |
-| `AboutSection.tsx` | About-me section |
-| `SkillsSection.tsx` | Skills showcase section |
-| `ProjectsSection.tsx` | Portfolio/projects section |
-| `ContactSection.tsx` | Contact information section |
-| `Navigation.tsx` | Navigation bar |
-| `Footer.tsx` | Page footer |
+`netlify.toml` sets the build command (`npm run build`), the publish directory (`dist`) and the SPA rewrite:
 
+```toml
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+```
 
+The rewrite only applies when no real file matches, so `/assets/*`, `/avatar.jpg` and other static files are still served directly. This is what makes a direct refresh of `/portfolio` (or any `?tab=` deep link) work in production.
 
+## Content sources
+
+Project descriptions are written from each repository's README; repository links and thumbnails point at the repositories themselves (`https://github.com/88kbleirad/<repo>`). No demo links, statistics or achievements are invented — an entry only shows a "Demo" link when a public demo URL exists in the repository (currently none).
