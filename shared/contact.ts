@@ -1,7 +1,7 @@
 // Shared contact-form logic.
-// Imported by both the Netlify function (netlify/functions/contact.ts) and the
-// Cloudflare Worker (worker/index.ts), so keep it runtime-agnostic: no Node
-// built-ins (fs/path) and no Cloudflare-only APIs.
+// Imported by the Cloudflare Worker (worker/index.ts) and by the Vite dev
+// middleware (vite.config.ts), so keep it runtime-agnostic: no Node built-ins
+// (fs/path) and no Cloudflare-only APIs.
 
 export interface ContactPayload {
   name?: string;
@@ -338,7 +338,7 @@ export async function handleContactRequest(
         success: false,
         noApiKey: true,
         error:
-          "Chưa cấu hình RESEND_API_KEY (.env cục bộ / Netlify Dashboard / biến môi trường Cloudflare Worker). Email chưa thể gửi trực tiếp vào hộp thư.",
+          "Chưa cấu hình RESEND_API_KEY (.env cục bộ hoặc secret của Cloudflare Worker). Email chưa thể gửi trực tiếp vào hộp thư.",
       },
     };
   }

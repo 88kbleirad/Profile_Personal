@@ -14,7 +14,7 @@ npm run preview    # serve the built output
 npm run lint       # ESLint
 ```
 
-`npm run dev` mounts the Netlify contact handler on the dev server through a plugin in `vite.config.ts`, so `POST /api/contact` works locally without a second process.
+`npm run dev` mounts `POST /api/contact` through a plugin in `vite.config.ts` that calls the same shared handler the Worker runs, so the contact form works locally without a second process.
 
 ## Environment variables
 

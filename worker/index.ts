@@ -1,5 +1,5 @@
-// Cloudflare Worker: serves the built Vite SPA from ./dist and handles the
-// contact form API that netlify/functions/contact.ts provides on Netlify.
+// Cloudflare Worker: serves the built Vite SPA from ./dist and handles
+// POST /api/contact through the shared handler.
 //
 // Wrangler config: wrangler.jsonc (assets + run_worker_first: ["/api/*"]).
 // Secrets: `npx wrangler secret put RESEND_API_KEY` (or .dev.vars locally),

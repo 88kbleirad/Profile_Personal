@@ -27,13 +27,13 @@ Other resolutions are in [SCREENSHOTS.md](docs/SCREENSHOTS.md).
 | Layer | Stack |
 |---|---|
 | Frontend | React 18 · TypeScript · Vite 5 · React Router 6 · Tailwind CSS 3 · shadcn/ui (Radix UI) · lucide-react · Simple Icons |
-| Backend | `POST /api/contact` over one shared module, deployed as a Cloudflare Worker or a Netlify Function · Resend |
-| Infrastructure | Cloudflare Workers with static assets (production) · Netlify (alternative) |
+| Backend | `POST /api/contact` over one shared module, served by a Cloudflare Worker · Resend |
+| Infrastructure | Cloudflare Workers with static assets at <https://88kbleirad-ltp.cv> |
 | Testing | Vitest · Testing Library (jsdom) · Playwright (Chromium) · ESLint |
 
 ## Deployment architecture
 
-Production is a single Cloudflare Worker that serves the built SPA and answers the contact endpoint; Netlify runs the same handler as an alternative host.
+Production is a single Cloudflare Worker that serves the built SPA and answers the contact endpoint.
 
 ```mermaid
 flowchart LR
@@ -41,7 +41,6 @@ flowchart LR
   B -->|"POST /api/contact"| W
   W --> C[shared/contact.ts]
   C -->|Resend API| R[Resend] --> M[(Inbox)]
-  B -.->|alternative host| N[Netlify] --> C
 ```
 
 ## Documentation
@@ -49,6 +48,6 @@ flowchart LR
 | Document | Contents |
 |---|---|
 | [DEVELOPMENT.md](docs/DEVELOPMENT.md) | Prerequisites, local commands, environment variables, tests |
-| [DEPLOYMENT.md](docs/DEPLOYMENT.md) | Cloudflare and Netlify deploys, secrets, API contract |
+| [DEPLOYMENT.md](docs/DEPLOYMENT.md) | Cloudflare deploy, secrets, API contract |
 | [DESIGN.md](docs/DESIGN.md) | Palette, theme modes, UI conventions, routing, motion |
 | [SCREENSHOTS.md](docs/SCREENSHOTS.md) | Screenshot resolutions, commands, output |

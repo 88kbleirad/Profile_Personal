@@ -17,10 +17,6 @@ Keep `wrangler.jsonc` in the repository: without it `wrangler deploy` tries to a
 - `not_found_handling: "single-page-application"` — `/portfolio` and any `?tab=` deep link survive a refresh.
 - `run_worker_first: ["/api/*"]` — otherwise the SPA fallback answers the API paths with `index.html` and the endpoint is never reached.
 
-## Netlify (alternative)
-
-`netlify.toml` builds with `npm run build`, publishes `dist/`, maps `/api/*` to `netlify/functions/:splat` and rewrites everything else to `/index.html` with a `200`; real files still win over the rewrite. Set `RESEND_API_KEY` (and optionally the other two variables) in the site's environment.
-
 ## Secrets and sender configuration
 
 | Name | Purpose |
@@ -29,7 +25,7 @@ Keep `wrangler.jsonc` in the repository: without it `wrangler deploy` tries to a
 | `CONTACT_FROM_EMAIL` | Sender **address** only, with or without a `Display Name <…>` wrapper; defaults to `contact@mail.88kbleirad-ltp.cv` |
 | `DESTINATION_EMAIL` | Inbox that receives the messages; defaults to `phonglt.23ns@vku.udn.vn` |
 
-Secrets come from `wrangler secret put` (Cloudflare) or the site's environment variables (Netlify); locally from `.env` — see [DEVELOPMENT.md](DEVELOPMENT.md).
+Secrets come from `wrangler secret put`, or from `.env` locally — see [DEVELOPMENT.md](DEVELOPMENT.md).
 
 Resend accepts the sender address only while that domain stays verified under *Domains* in the Resend account. If Resend refuses it (`403 … domain is not verified`) the send is retried once as `onboarding@resend.dev`, which delivers only to the Resend account owner's own address — enough to keep the form working while DNS is off, not a general delivery guarantee.
 

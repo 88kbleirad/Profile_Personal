@@ -13,4 +13,4 @@ Allow: /
 User-agent: *
 Allow: /
 
-Sitemap: https://letphong.netlify.app/sitemap.xml
+Sitemap: https://88kbleirad-ltp.cv/sitemap.xml

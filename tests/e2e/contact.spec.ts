@@ -4,11 +4,10 @@ import { createServer, type ViteDevServer } from "vite";
 import type { ResendMail } from "../helpers/resend.ts";
 
 /**
- * End-to-end contact flow: a real Chromium against a real Vite dev server, which
- * routes /api/contact through netlify/functions/contact.ts into the shared
- * handler. The dev server runs in this process, so the stubbed `fetch` below
- * captures what the handler asks Resend to send without any mail leaving the
- * machine.
+ * End-to-end contact flow: a real Chromium against a real Vite dev server, whose
+ * /api/contact middleware calls the shared handler (vite.config.ts). The dev
+ * server runs in this process, so the stubbed `fetch` below captures what the
+ * handler asks Resend to send without any mail leaving the machine.
  */
 
 const PORT = 5199;
