@@ -15,6 +15,8 @@ const ContactPanel = () => {
   const [formData, setFormData] = useState(emptyForm);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSent, setIsSent] = useState(false);
+  /** Set only after the backend confirms the send; names the sender, never the recipient. */
+  const [successText, setSuccessText] = useState("");
   const [needsKey, setNeedsKey] = useState(false);
   const { toast } = useToast();
 
@@ -36,6 +38,9 @@ const ContactPanel = () => {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 6000);
 
+    // Captured before the form is cleared: the success notice names this sender.
+    const senderName = formData.name.trim() || "bạn";
+
     try {
       const response = await fetch("/api/contact", {
         method: "POST",
@@ -47,7 +52,7 @@ const ContactPanel = () => {
       clearTimeout(timeoutId);
       const data = await response.json().catch(() => ({}));
 
-      if (!response.ok) {
+      if (!response.ok || data.success !== true) {
         if (data.noApiKey) {
           setNeedsKey(true);
           toast({
@@ -60,13 +65,12 @@ const ContactPanel = () => {
         throw new Error(data.error || "Có lỗi xảy ra khi gửi tin nhắn.");
       }
 
+      const message = `Cảm ơn ${senderName}! Tin nhắn của bạn đã được gửi thành công.`;
       setIsSent(true);
+      setSuccessText(message);
       setFormData(emptyForm);
 
-      toast({
-        title: "Tin nhắn đã gửi thành công! ✨",
-        description: `Email HTML chuyên nghiệp đã được gửi đến ${profile.email}.`,
-      });
+      toast({ title: message });
     } catch (err: unknown) {
       clearTimeout(timeoutId);
       const isTimeout = err instanceof Error && err.name === "AbortError";
@@ -89,7 +93,10 @@ const ContactPanel = () => {
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setFormData({ ...formData, [event.target.name]: event.target.value });
-    if (isSent) setIsSent(false);
+    if (isSent) {
+      setIsSent(false);
+      setSuccessText("");
+    }
     if (needsKey) setNeedsKey(false);
   };
 
@@ -106,9 +113,7 @@ const ContactPanel = () => {
           {isSent && (
             <div className="flex items-center gap-2 border border-ctp-green/40 bg-ctp-green/10 p-3 text-xs text-ctp-green">
               <CheckCircle2 className="h-4 w-4 shrink-0" />
-              <span>
-                Cảm ơn bạn! Tin nhắn đã được gửi thành công đến <strong>{profile.email}</strong>.
-              </span>
+              <span>{successText}</span>
             </div>
           )}
 

@@ -3,14 +3,15 @@
 //
 // Wrangler config: wrangler.jsonc (assets + run_worker_first: ["/api/*"]).
 // Secrets: `npx wrangler secret put RESEND_API_KEY` (or .dev.vars locally),
-// optional `CONTACT_FROM_EMAIL` (sender) and `DESTINATION_EMAIL` (inbox).
+// optional `CONTACT_FROM_EMAIL` (verified sender *address*) and `DESTINATION_EMAIL`
+// (inbox). The display name of the mail is always the visitor's name.
 
 import { handleContactRequest } from "../shared/contact.ts";
 
 interface Env {
   ASSETS: { fetch(request: Request): Promise<Response> };
   RESEND_API_KEY?: string;
-  /** Optional sender override, e.g. "Portfolio <contact@mail.88kbleirad-ltp.cv>". */
+  /** Optional from-address override, e.g. "contact@mail.88kbleirad-ltp.cv". */
   CONTACT_FROM_EMAIL?: string;
   DESTINATION_EMAIL?: string;
 }

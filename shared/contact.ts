@@ -13,7 +13,10 @@ export interface ContactPayload {
 export interface ContactConfig {
   /** Resend API key; when absent the request is answered with noApiKey: true (HTTP 422). */
   apiKey?: string;
-  /** Overrides DEFAULT_FROM_EMAIL. Must be an address on a domain verified in Resend. */
+  /**
+   * Overrides DEFAULT_FROM_ADDRESS. Only the address is taken from it; the
+   * display name always comes from the visitor's `name` field.
+   */
   fromEmail?: string;
   /** Overrides DEFAULT_DESTINATION_EMAIL. */
   destinationEmail?: string;
@@ -27,15 +30,52 @@ export interface ContactResult {
 export const DEFAULT_DESTINATION_EMAIL = "phonglt.23ns@vku.udn.vn";
 
 /**
- * Sender shown in the recipient's inbox: the concern's own domain
+ * Address the mail is sent *from*: the concern's own domain
  * (`mail.88kbleirad-ltp.cv`, verified in the Resend account — Resend rejects any
- * sender whose domain is not, see `FALLBACK_FROM_EMAIL`).
+ * sender whose domain is not, see `FALLBACK_FROM_ADDRESS`). The display name in
+ * front of it is the visitor's, never a fixed portfolio name.
  */
-export const DEFAULT_FROM_EMAIL = "Portfolio <contact@mail.88kbleirad-ltp.cv>";
+export const DEFAULT_FROM_ADDRESS = "contact@mail.88kbleirad-ltp.cv";
 /** Resend's shared sender; it only delivers to the account owner's own address. */
-export const FALLBACK_FROM_EMAIL = "Portfolio Contact <onboarding@resend.dev>";
+export const FALLBACK_FROM_ADDRESS = "onboarding@resend.dev";
+/** Display name used only when the visitor's name sanitizes down to nothing. */
+export const DEFAULT_SENDER_NAME = "Portfolio Contact";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+/** Characters that would end the address and start a new header or recipient. */
+const UNSAFE_EMAIL_CHARS = /[\s<>"'`,;:\\()[\]]/;
+/** Header injection vector: CR, LF, control characters and whitespace runs. */
+// eslint-disable-next-line no-control-regex -- control characters are exactly what must never reach a mail header
+const HEADER_UNSAFE_RE = /[\u0000-\u001f\u007f\s]+/g;
+/** Leaves room for the address inside a 78-character header line. */
+const MAX_SENDER_NAME_LENGTH = 60;
+/**
+ * The visitor's name becomes the `From` display name, so it is reduced to one
+ * line of plain words: control characters would let a crafted name inject extra
+ * headers, while `<>()[]",;:\@` would let it close the display name and add
+ * recipients or comments of its own.
+ */
+function sanitizeSenderName(raw: string): string {
+  const cleaned = String(raw)
+    .replace(/[<>()[\],"@;:\\]/g, " ")
+    .replace(HEADER_UNSAFE_RE, " ")
+    .trim()
+    .slice(0, MAX_SENDER_NAME_LENGTH)
+    .trim();
+  return cleaned || DEFAULT_SENDER_NAME;
+}
+
+/**
+ * `CONTACT_FROM_EMAIL` only supplies the address (e.g. `contact@…` or the older
+ * `Portfolio <contact@…>` form); anything without an address falls back to the
+ * verified default so a visitor's address can never become the sender.
+ */
+function extractSenderAddress(from: string | undefined): string {
+  const raw = String(from ?? "").replace(HEADER_UNSAFE_RE, " ").trim() || DEFAULT_FROM_ADDRESS;
+  const bracketed = raw.match(/<([^<>]*)>/);
+  const address = (bracketed ? bracketed[1] : raw).trim();
+  return address.includes("@") ? address : DEFAULT_FROM_ADDRESS;
+}
 
 /** A Resend send attempt: its HTTP status and, on rejection, the API's message. */
 interface ResendSend {
@@ -281,12 +321,14 @@ export async function handleContactRequest(
     };
   }
 
-  if (!EMAIL_REGEX.test(email)) {
+  // The visitor's address ends up in `reply_to`, so it may hold neither a header
+  // break nor a character that would close the address and add a recipient.
+  const replyTo = String(email).trim();
+  if (replyTo.length > 254 || !EMAIL_REGEX.test(replyTo) || UNSAFE_EMAIL_CHARS.test(replyTo)) {
     return { statusCode: 400, payload: { error: "Địa chỉ email không hợp lệ." } };
   }
 
   const apiKey = (config.apiKey ?? "").trim();
-  const fromEmail = config.fromEmail?.trim() || DEFAULT_FROM_EMAIL;
   const destinationEmail = config.destinationEmail?.trim() || DEFAULT_DESTINATION_EMAIL;
 
   if (!apiKey) {
@@ -301,21 +343,31 @@ export async function handleContactRequest(
     };
   }
 
-  const htmlContent = buildHtmlEmail(name, email, subject, message, destinationEmail);
-  const emailSubject = `[Portfolio Contact] ${subject} — từ ${name}`;
+  // Display name = visitor's name, address = the domain verified in Resend; the
+  // visitor's own address only ever rides along in `reply_to`.
+  const senderName = sanitizeSenderName(name);
+  const senderAddress = extractSenderAddress(config.fromEmail);
+  const subjectLine = String(subject).replace(HEADER_UNSAFE_RE, " ").trim() || "Liên hệ từ Portfolio";
+  const htmlContent = buildHtmlEmail(senderName, replyTo, subjectLine, message, destinationEmail);
+  const emailSubject = `[Portfolio Contact] ${subjectLine} — từ ${senderName}`;
 
-  const content = { to: [destinationEmail], reply_to: email, subject: emailSubject, html: htmlContent };
+  const content = { to: [destinationEmail], reply_to: replyTo, subject: emailSubject, html: htmlContent };
 
   try {
-    let sender = fromEmail;
+    let sender = `${senderName} <${senderAddress}>`;
     let send = await postResend(apiKey, { from: sender, ...content });
 
     // Until `mail.88kbleirad-ltp.cv` is verified in Resend the custom sender is
     // refused with a 403; `onboarding@resend.dev` keeps the form delivering
     // meanwhile (it only reaches the Resend account's own address).
-    if (!send.ok && send.status === 403 && UNVERIFIED_SENDER_RE.test(send.message ?? "") && sender !== FALLBACK_FROM_EMAIL) {
-      console.warn(`Resend refused the sender "${sender}" (domain not verified); retrying as ${FALLBACK_FROM_EMAIL}.`);
-      sender = FALLBACK_FROM_EMAIL;
+    if (
+      !send.ok &&
+      send.status === 403 &&
+      UNVERIFIED_SENDER_RE.test(send.message ?? "") &&
+      senderAddress !== FALLBACK_FROM_ADDRESS
+    ) {
+      console.warn(`Resend refused the sender "${senderAddress}" (domain not verified); retrying as ${FALLBACK_FROM_ADDRESS}.`);
+      sender = `${senderName} <${FALLBACK_FROM_ADDRESS}>`;
       send = await postResend(apiKey, { from: sender, ...content });
     }
 
@@ -332,7 +384,8 @@ export async function handleContactRequest(
       payload: {
         success: true,
         sender,
-        message: `Email đã được gửi thành công đến ${destinationEmail} với người gửi ${sender}`,
+        // The recipient's address is deliberately not echoed back.
+        message: "Tin nhắn đã được gửi thành công.",
       },
     };
   } catch (err: unknown) {

@@ -5,7 +5,8 @@ import { DEFAULT_DESTINATION_EMAIL, handleContactRequest } from "../../shared/co
 
 // Netlify reads these from the site's environment variables; the .env fallback
 // keeps local runs (`npm run dev`, which loads this module through the Vite
-// plugin in vite.config.ts) working without exporting anything.
+// plugin in vite.config.ts) working without exporting anything. ContactConfig
+// takes only the from-*address*: the mail's display name is the visitor's own.
 function readEnvValue(key: string): string {
   if (process.env[key]) return process.env[key] as string;
   try {
