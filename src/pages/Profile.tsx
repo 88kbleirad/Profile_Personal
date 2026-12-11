@@ -78,7 +78,7 @@ const Profile = () => (
                 Selected work
               </h2>
               <p className="mt-2 text-sm text-ctp-subtext0">
-                A few public repositories. All five projects live in the portfolio.
+                A few public repositories. All {projects.length} projects live in the portfolio.
               </p>
             </div>
             <Link

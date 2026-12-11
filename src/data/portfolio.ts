@@ -29,6 +29,7 @@ import {
   MonitorDot,
   MonitorPlay,
   Network,
+  Power,
   Radar,
   Radio,
   Repeat,
@@ -41,6 +42,7 @@ import {
   Share2,
   Shield,
   Slash,
+  Sliders,
   Spline,
   SquareTerminal,
   Terminal,
@@ -432,6 +434,31 @@ export const projects: Project[] = [
     icon: Network,
     image: repoImage("Topology-Network-GNS3", "demo-topology.webp"),
     imageAlt: "GNS3 enterprise network topology diagram",
+  },
+  {
+    id: "grub-ciel-theme-custom",
+    name: "grub-ciel-theme-custom",
+    title: "grub-ciel-theme-custom",
+    category: "Linux Customization",
+    description:
+      "Custom GRUB2 boot theme featuring Ciel artwork, a HUD-inspired interface, Catppuccin Mocha colors, and BigBlueTerm437 Nerd Font.",
+    url: "https://github.com/88kbleirad/grub-ciel-theme-custom",
+    tech: ["GRUB2", "Linux", "Catppuccin Mocha"],
+    icon: Power,
+    image: repoImage("grub-ciel-theme-custom", "assets/grub-ciel-vm-6rows-icons.png"),
+    imageAlt: "GRUB boot screen with the Ciel HUD theme and 6 rows of OS icons",
+  },
+  {
+    id: "windows-tweaker",
+    name: "WindowsTweaker",
+    title: "WindowsTweaker",
+    category: "Windows System Utility",
+    description:
+      "PowerShell-based Windows customization utility with preview, per-operation rollback, terminal controls, and an optional WinUI 3 interface.",
+    url: "https://github.com/88kbleirad/WindowsTweaker",
+    tech: ["PowerShell", "WinUI 3", "C#", "Windows"],
+    icon: Sliders,
+    status: "Windows integration untested",
   },
 ];
 
